@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -80,7 +81,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function SubcategoryProductsPage({
+async function SubcategoryContent({
   params,
 }: {
   params: Promise<{ division: string; subcategory: string }>;
@@ -185,5 +186,23 @@ export default async function SubcategoryProductsPage({
         <FooterSection />
       </ScrollStage3D>
     </main>
+  );
+}
+
+export default function SubcategoryProductsPage({
+  params,
+}: {
+  params: Promise<{ division: string; subcategory: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen w-full bg-[#F4F7FA] px-3 py-8 sm:px-5 lg:px-[30px]">
+          <div className="h-[320px] animate-pulse rounded-[20px] bg-[#061527]" />
+        </div>
+      }
+    >
+      <SubcategoryContent params={params} />
+    </Suspense>
   );
 }

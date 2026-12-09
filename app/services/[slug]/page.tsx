@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -71,7 +72,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ServiceDetailPage({
+async function ServiceDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -343,5 +344,23 @@ export default async function ServiceDetailPage({
       <CtaSection />
       <FooterSection />
     </main>
+  );
+}
+
+export default function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen w-full bg-[#F4F7FA] px-3 py-8 sm:px-5 lg:px-[30px]">
+          <div className="h-[360px] animate-pulse rounded-[20px] bg-[#061527]" />
+        </div>
+      }
+    >
+      <ServiceDetailContent params={params} />
+    </Suspense>
   );
 }

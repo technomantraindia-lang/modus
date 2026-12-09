@@ -3,6 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DIVISION_PRODUCTS, type CatalogProduct } from "@/lib/division-products";
+import {
+  CHECKPOINT_DIVISIONS,
+  fetchCheckpointByDivision,
+  mergeWithCheckpoint,
+} from "@/lib/checkpoint-loader";
 import type { ProductCategory, SubCategoryItem } from "@/lib/catalog";
 
 interface CompactProduct {
@@ -61,14 +66,25 @@ export function SubcategoryProductsView({
 
   useEffect(() => {
     let active = true;
-    fetch(`/data/${division.id}.json`)
-      .then((res) => res.json())
-      .then((rows: CompactProduct[]) => {
+    const basePromise = fetch(`/data/${division.id}.json`).then(
+      (res) => res.json() as Promise<CompactProduct[]>
+    );
+    const cpPromise = CHECKPOINT_DIVISIONS.has(division.id)
+      ? fetchCheckpointByDivision()
+      : Promise.resolve<Record<string, CatalogProduct[]>>({});
+
+    Promise.all([basePromise, cpPromise])
+      .then(([rows, checkpointByDiv]) => {
         if (!active) return;
-        const matched = rows
+        const baseMatched = rows
           .filter((r) => r.s === subcategory.name)
           .map(toCatalogProduct);
-        setProducts(matched);
+        const cpFiltered: Record<string, CatalogProduct[]> = {
+          [division.id]: (checkpointByDiv[division.id] ?? []).filter(
+            (p) => p.subCategory === subcategory.name
+          ),
+        };
+        setProducts(mergeWithCheckpoint(division.id, baseMatched, cpFiltered));
       })
       .catch(() => {
         // Keep fallback

@@ -11,6 +11,11 @@ import {
   type CatalogProduct,
 } from "@/lib/division-products";
 import {
+  CHECKPOINT_DIVISIONS,
+  fetchCheckpointByDivision,
+  mergeWithCheckpoint,
+} from "@/lib/checkpoint-loader";
+import {
   CORE_SERVICES,
   OEM_BRANDS,
   PRODUCT_CATEGORIES,
@@ -140,12 +145,19 @@ export function ProductsCatalog() {
 
     toLoad.forEach((id) => {
       setLoadingDivisions((prev) => ({ ...prev, [id]: true }));
-      fetch(`/data/${id}.json`)
-        .then((r) => r.json())
-        .then((rows: CompactProduct[]) => {
+      const basePromise = fetch(`/data/${id}.json`).then(
+        (r) => r.json() as Promise<CompactProduct[]>
+      );
+      const cpPromise = CHECKPOINT_DIVISIONS.has(id)
+        ? fetchCheckpointByDivision()
+        : Promise.resolve<Record<string, CatalogProduct[]>>({});
+
+      Promise.all([basePromise, cpPromise])
+        .then(([rows, checkpointByDiv]) => {
+          const base = rows.map(toCatalogProduct);
           setLoadedDivisions((prev) => ({
             ...prev,
-            [id]: rows.map(toCatalogProduct),
+            [id]: mergeWithCheckpoint(id, base, checkpointByDiv),
           }));
         })
         .catch(() => {

@@ -19,7 +19,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The 3BHB002651R0001 ABB Unitrol P Control Panel is a highly reliable control solution designed for efficient voltage regulation and generator excitation control in industrial power",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/04/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "XV-102-B8-35TQR-10-PLC",
@@ -939,7 +939,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBN010010R1001 CA5-01 auxiliary contact block is designed to expand contactor functionality by adding auxiliary switching contacts. Engineered for reliability and precisio",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBN010040R1204",
@@ -959,7 +959,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 3BHB012870R0002 M22-K01 Normal Closed Contact is a reliable auxiliary contact component designed for use in industrial control and automation systems. It is commonly used w",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "AX40-30-10-80",
@@ -981,7 +981,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "ABB DR E2.2N2000-F1S2000 circuit breaker ensures reliable protection for high-power electrical systems. Built for durability and precision, it supports stable operation, simplifies",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "S282UC",
@@ -991,7 +991,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "ABB S282UC miniature circuit breaker is designed for reliable circuit protection in industrial and commercial systems. It ensures safe operation, fast fault response, and long-term",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SDA054125R1",
@@ -1001,7 +1001,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "ABB SACE Tmax T4S 320 moulded case circuit breaker delivers dependable protection for industrial power systems. Engineered for safety, efficiency, and durability, it supports consi",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SDA067559R1",
@@ -1051,7 +1051,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The 1SDA060343R1 TMAX T6D 630 switch-disconnector ensures safe isolation and reliable control in power distribution systems. Designed for industrial performance, it supports operat",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SDA068059R1",
@@ -1091,7 +1091,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The 2CDS252001R0161 miniature circuit breaker ensures reliable protection from overloads and short circuits in electrical systems. Built for performance and safety, it supports sta",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "2CDS252001R0974",
@@ -1111,7 +1111,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The 2CDS272061R0034 miniature circuit breaker delivers dependable protection against overloads and short circuits. Engineered for industrial and commercial panels, it enhances elec",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "2CDS273001R0254",
@@ -1121,7 +1121,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The 2CDS273001R0254 miniature circuit breaker provides dependable protection against overloads and short circuits in industrial and commercial systems. Its robust design ensures st",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SAM250000R1008",
@@ -1181,7 +1181,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBL281001R2610 A30-30-10 Contactor is a high-quality switching device designed for reliable operation in industrial and commercial electrical systems. It provides precise ",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBL281001R8401",
@@ -1191,7 +1191,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBL281001R8401 A30-30-01 Contactor is a reliable switching device designed for industrial and commercial electrical systems. It provides efficient control of motors, light",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBL321001R8410",
@@ -1201,7 +1201,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBL321001R8410 A40-30-10 Contactor is a reliable switching device designed for efficient operation in industrial and commercial electrical systems. It provides precise con",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBL351001R8400",
@@ -1211,7 +1211,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBL351001R8400 A50-30-00 Contactor is a reliable switching device designed for industrial and commercial electrical systems. It ensures efficient control of motors, lighti",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBL371001R8411",
@@ -1221,7 +1221,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBL371001R8411 A63-30-11 Contactor is a reliable switching device designed for efficient operation in industrial and commercial electrical systems. It provides precise con",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBL901074R8010",
@@ -1241,7 +1241,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBL921074R8010 Contactor is a reliable switching device designed for efficient control of motors and electrical loads in industrial automation and electrical control syste",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SFL471001R8011",
@@ -1251,7 +1251,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SFL471001R8011 Contactor is a reliable switching device designed for industrial and commercial electrical systems. It provides efficient control of motors, lighting, and o",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SFL491001R8011",
@@ -1261,7 +1261,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SFL491001R8011 Contactor is a high-quality switching device designed for industrial and commercial electrical systems. It provides reliable control of motors, lighting, an",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SFL511001R8011",
@@ -1281,7 +1281,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SFL531001R8911 A260-30-11 Contactor is a high-performance switching device designed for reliable operation in industrial and commercial electrical systems. It provides eff",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SFL551001R8011",
@@ -1291,7 +1291,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SFL551001R8011 Contactor is a high-quality switching device designed for industrial and commercial electrical systems. It provides efficient control of motors, lighting, a",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "2RCA023042",
@@ -1411,7 +1411,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB HIEE305098R0001 Unitrol P Excitation System Firing Board is designed to control firing signals within ABB Unitrol P excitation systems used in generator voltage regulation ",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/04/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "3BHE030579R0007",
@@ -1471,7 +1471,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBN010010R1010 CA5-10 Auxiliary Contact Block is a reliable accessory designed to provide additional auxiliary contacts for circuit breakers and control devices. It ensure",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBN010040R1022",
@@ -1481,7 +1481,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBN010040R1022 CA5-22E Auxiliary Contact Block is a reliable accessory designed to provide additional auxiliary contacts for circuit breakers and control devices. It ensur",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBN010040R1031",
@@ -1491,7 +1491,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SBN010040R1031 CA5-31E Auxiliary Contact Block is a reliable accessory designed to provide additional auxiliary contacts for circuit breakers and control devices. It ensur",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SBN030110R1000",
@@ -1511,7 +1511,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SFN010720R1011 CAL18-11 Auxiliary Contact Block is a reliable accessory designed to provide additional auxiliary contacts for circuit breakers and control devices. It ensu",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "68700337",
@@ -1521,7 +1521,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 3-Phase Transformer Type M3V6/4-240 (68700337) is used to manage and distribute power across three-phase systems in a stable and efficient way. It helps keep voltage levels",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "3AF9101619",
@@ -1531,7 +1531,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 3AF9101619 Current Transformer T2/A is designed to provide accurate current measurement and reliable performance in electrical distribution and protection systems. Engineer",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "3BHB016196R0005",
@@ -1541,7 +1541,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 3BHB016196R0005 Current Transformer is designed for precise current measurement and dependable performance in industrial and power distribution systems. It supports monitor",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "CA4-04M",
@@ -1551,7 +1551,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB CA4-04M Auxiliary Contact Block is a reliable accessory designed to provide additional auxiliary contacts for circuit breakers and control devices. It ensures accurate sign",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "CA4-04N",
@@ -1561,7 +1561,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB CA4-04N Auxiliary Contact Block is a dependable accessory designed to provide additional auxiliary contacts for circuit breakers and control devices. It ensures accurate si",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "CA4-13M",
@@ -1571,7 +1571,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB CA4-13M Auxiliary Contact Block is a reliable accessory designed to provide additional auxiliary contacts for circuit breakers and control devices. It ensures precise signa",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/03/evaflux.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "CA4-22E",
@@ -1631,7 +1631,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The 3BHB017877R0001 ABB Protection Relay is a specialized protection module designed for use in ABB medium-voltage drive systems and industrial power control applications. This rel",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/04/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "76C3NFFF361WS21",
@@ -1641,7 +1641,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The 76C3NFFF361WS21 ABB Multifunction Protection and Switchbay Control Unit is an advanced protection and control device designed to support reliable operation of electrical switch",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/04/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SAZ211201R2028",
@@ -1681,7 +1681,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SVR550118R1100 OFF Delay Single Timer Relay is a precise control device designed for time-delayed switching in industrial and electrical systems. It ensures reliable timin",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "1SVR630884R4300",
@@ -1711,7 +1711,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 1SVR730794R3300 Phase Monitoring Relay is a reliable device designed to continuously monitor voltage and phase sequence in three-phase electrical systems. It protects motor",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "2CSG252211R1202",
@@ -1721,7 +1721,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB 2CSG252211R1202 ELR48P Residual Current Relay is a reliable protective device designed to detect residual currents and prevent electrical faults in industrial and commercia",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-3.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "CT-ERS.21P",
@@ -1741,7 +1741,7 @@ export const DIVISION_PRODUCTS: Record<string, CatalogProduct[]> = {
       "price": "Price on request",
       "stockStatus": "In stock",
       "description": "The ABB CT-MFE Time Relay is a multifunction timing device designed for precise control and automation in industrial electrical systems. Built for reliability, it supports multiple",
-      "imageUrl": "https://evaflux.com/wp-content/uploads/2026/02/evaflux-1.png"
+      "imageUrl": ""
     },
     {
       "partNumber": "E80DU80",

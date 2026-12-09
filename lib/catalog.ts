@@ -26,7 +26,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "plcs",
         name: "PLCs",
-        count: 3313,
+        count: 5336,
         summary: "ControlLogix, CompactLogix, S7, Modicon & CPU processor racks.",
       },
       {
@@ -38,7 +38,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "io-comm-modules",
         name: "I/O & Comm Modules",
-        count: 943,
+        count: 2443,
         summary: "Analog/digital I/O boards, Fieldbus, Profibus & network gateways.",
       },
       {
@@ -50,13 +50,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "esd-safety",
         name: "ESD / Safety Systems",
-        count: 203,
+        count: 903,
         summary: "Triconex, ICS Triplex, HIMA & SIL-rated shutdown controllers.",
       },
       {
         id: "hmis-terminals",
         name: "HMIs & Terminals",
-        count: 63,
+        count: 863,
         summary: "Operator panels, PanelView & industrial graphic display terminals.",
       },
     ],
@@ -72,7 +72,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "power-supplies-cables",
         name: "Power Supplies & Cables",
-        count: 2617,
+        count: 3617,
         summary: "DIN-rail AC/DC power units, UPS, transformers & industrial cables.",
       },
       {
@@ -84,31 +84,31 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "relays-protection",
         name: "Relays & Protection",
-        count: 522,
+        count: 1322,
         summary: "Digital protection relays, overload relays & solid-state relays.",
       },
       {
         id: "circuit-breakers-fuses",
         name: "Circuit Breakers & Fuses",
-        count: 408,
+        count: 1608,
         summary: "MCCBs, ACBs, MCBs, semiconductor fuses & surge arresters.",
       },
       {
         id: "contactors-switches",
         name: "Contactors & Switches",
-        count: 393,
+        count: 1393,
         summary: "Power contactors, limit switches, selector & pushbuttons.",
       },
       {
         id: "vfds-drives",
         name: "VFDs & Drives",
-        count: 138,
+        count: 638,
         summary: "Variable frequency AC/DC drives, inverters & soft starters.",
       },
       {
         id: "servo-motors-drives",
         name: "Servo Motors & Drives",
-        count: 3,
+        count: 503,
         summary: "Precision motion amplifiers, encoders & Fanuc servo drives.",
       },
     ],
@@ -124,7 +124,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "field-sensors-probes",
         name: "Field Sensors & Probes",
-        count: 4047,
+        count: 6547,
         summary: "Proximity, photoelectric, ultrasonic, level & pressure sensors.",
       },
       {
@@ -136,13 +136,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "thermocouples-rtds",
         name: "Thermocouples & RTDs",
-        count: 908,
+        count: 1447,
         summary: "Type K/J/T thermocouples, Pt100 RTDs & thermowell assemblies.",
       },
       {
         id: "transmitters",
         name: "Transmitters",
-        count: 2007,
+        count: 2890,
         summary: "Rosemount & HART smart pressure, differential & flow transmitters.",
       },
       {
@@ -154,7 +154,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "gauges-switches",
         name: "Gauges & Switches",
-        count: 360,
+        count: 1360,
         summary: "Pressure gauges, manometers, level/flow switches & calibrators.",
       },
     ],
@@ -218,19 +218,19 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "hydraulics-pneumatics",
         name: "Hydraulics & Pneumatics",
-        count: 1347,
+        count: 3347,
         summary: "Rexroth & Parker hydraulic pumps, cylinders, FRLs & manifolds.",
       },
       {
         id: "control-valves",
         name: "Control Valves",
-        count: 1098,
+        count: 1530,
         summary: "Jamesbury, Metso & Leslie proportional, globe & ball valves.",
       },
       {
         id: "solenoid-relief-valves",
         name: "Solenoid & Relief Valves",
-        count: 239,
+        count: 1093,
         summary: "High-pressure solenoid, safety relief & check valves.",
       },
       {
@@ -252,13 +252,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "industrial-mud-pumps",
         name: "Industrial & Mud Pumps",
-        count: 1023,
+        count: 1623,
         summary: "Centrifugal, metering, Goulds, Milton Roy & Zenith process pumps.",
       },
       {
         id: "compressors",
         name: "Compressors",
-        count: 465,
+        count: 865,
         summary: "Atlas Copco & industrial air/gas compressor assemblies.",
       },
       {
@@ -292,13 +292,13 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "bearings-bushings",
         name: "Bearings & Bushings",
-        count: 1047,
+        count: 1618,
         summary: "Ball, roller, thrust, journal & tilting-pad turbine bearings.",
       },
       {
         id: "gearboxes-reducers",
         name: "Gearboxes & Reducers",
-        count: 124,
+        count: 624,
         summary: "Helical/planetary gearboxes, reducers, belts & sprockets.",
       },
     ],
@@ -314,7 +314,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "seals-orings",
         name: "Seals & O-Rings",
-        count: 1708,
+        count: 2108,
         summary: "Mechanical cartridge seals, Viton/PTFE O-rings & lip seals.",
       },
       {
@@ -326,7 +326,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "filters-elements",
         name: "Filters & Elements",
-        count: 722,
+        count: 1322,
         summary: "AAF intake filters, lube oil, fuel & hydraulic filter elements.",
       },
     ],
@@ -348,7 +348,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "tubing-pipes",
         name: "Tubing & Pipes",
-        count: 2835,
+        count: 3235,
         summary: "Seamless SS316/alloy instrumentation tubing, pipes & hoses.",
       },
       {
@@ -370,7 +370,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         id: "heaters-thermal-controllers",
         name: "Heaters & Thermal Controllers",
-        count: 173,
+        count: 469,
         summary: "Cabinet heaters, PID temperature controllers & thermal modules.",
       },
     ],
