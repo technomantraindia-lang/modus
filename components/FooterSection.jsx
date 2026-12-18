@@ -284,7 +284,7 @@ export default function FooterSection() {
 
         {/* Bottom Copyright & Back-to-Top Row */}
         <div className="relative z-10 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-6 text-[12px] text-[#94A3B8] sm:flex-row sm:items-center">
-          <p>Modus Engineering Company © 2012 All rights reserved.</p>
+          <p>Modus Engineering Company © 2026 All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span>Oil &amp; Gas · Power Gen · Aerospace · Marine · Defence</span>
