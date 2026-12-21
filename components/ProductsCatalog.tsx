@@ -21,6 +21,7 @@ import {
   PRODUCT_CATEGORIES,
   type ProductCategory,
 } from "@/lib/catalog";
+import { buildProductDetailUrl } from "@/lib/product-url";
 
 interface CompactProduct {
   p: string; // partNumber
@@ -93,6 +94,7 @@ export function ProductsCatalog() {
 
   const [selectedProduct, setSelectedProduct] = useState<{
     product: CatalogProduct;
+    divisionId: string;
     divisionLabel: string;
   } | null>(null);
   const [copiedPn, setCopiedPn] = useState(false);
@@ -475,6 +477,7 @@ export function ProductsCatalog() {
                         setCopiedPn(false);
                         setSelectedProduct({
                           product: item.product,
+                          divisionId: item.categoryId,
                           divisionLabel: `${item.product.subCategory}`,
                         });
                         return;
@@ -951,94 +954,113 @@ export function ProductsCatalog() {
                                   </div>
 
                                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                    {pageItems.map((prod, idx) => (
-                                      <div
-                                        key={`${prod.partNumber}-${prod.name}-${idx}`}
-                                        role="button"
-                                        tabIndex={0}
-                                        onClick={() => {
-                                          setCopiedPn(false);
-                                          setSelectedProduct({
-                                            product: prod,
-                                            divisionLabel: `${category.index} · ${category.name} · ${prod.subCategory}`,
-                                          });
-                                        }}
-                                        onKeyDown={(e) => {
-                                          if (
-                                            e.key === "Enter" ||
-                                            e.key === " "
-                                          ) {
-                                            e.preventDefault();
-                                            setCopiedPn(false);
-                                            setSelectedProduct({
-                                              product: prod,
-                                              divisionLabel: `${category.index} · ${category.name} · ${prod.subCategory}`,
-                                            });
-                                          }
-                                        }}
-                                        className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-white text-[#0A1E33] transition-all duration-300 hover:-translate-y-1 hover:border-[#FBBF24] hover:shadow-xl"
-                                      >
-                                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F7FA]">
-                                          {prod.imageUrl ? (
-                                            /* eslint-disable-next-line @next/next/no-img-element */
-                                            <img
-                                              src={prod.imageUrl}
-                                              alt={prod.name}
-                                              loading="lazy"
-                                              className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
-                                            />
-                                          ) : (
-                                            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F4F7FA] to-[#E2E8F0] p-4 text-center">
-                                              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64748B]">
-                                                OEM Spec · No Photo
+                                    {pageItems.map((prod, idx) => {
+                                      const detailUrl = buildProductDetailUrl({
+                                        divisionId: category.id,
+                                        partNumber: prod.partNumber,
+                                        subCategory: prod.subCategory,
+                                        name: prod.name,
+                                      });
+                                      return (
+                                        <div
+                                          key={`${prod.partNumber}-${prod.name}-${idx}`}
+                                          className="group flex flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-white text-[#0A1E33] transition-all duration-300 hover:-translate-y-1 hover:border-[#FBBF24] hover:shadow-xl"
+                                        >
+                                          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F7FA]">
+                                            <Link
+                                              href={detailUrl}
+                                              className="block h-full w-full"
+                                            >
+                                              {prod.imageUrl ? (
+                                                /* eslint-disable-next-line @next/next/no-img-element */
+                                                <img
+                                                  src={prod.imageUrl}
+                                                  alt={prod.name}
+                                                  loading="lazy"
+                                                  className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+                                                />
+                                              ) : (
+                                                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F4F7FA] to-[#E2E8F0] p-4 text-center">
+                                                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#64748B]">
+                                                    OEM Spec · No Photo
+                                                  </span>
+                                                  <span className="mt-2 line-clamp-1 font-mono text-sm font-semibold text-[#0A1E33]">
+                                                    {prod.partNumber ||
+                                                      prod.name}
+                                                  </span>
+                                                </div>
+                                              )}
+                                            </Link>
+                                            {prod.brand && (
+                                              <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-[#061527] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#FBBF24]">
+                                                {prod.brand}
                                               </span>
-                                              <span className="mt-2 line-clamp-1 font-mono text-sm font-semibold text-[#0A1E33]">
-                                                {prod.partNumber || prod.name}
-                                              </span>
-                                            </div>
-                                          )}
-                                          {prod.brand && (
-                                            <span className="absolute left-2.5 top-2.5 rounded-full bg-[#061527] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#FBBF24]">
-                                              {prod.brand}
-                                            </span>
-                                          )}
-                                        </div>
-
-                                        <div className="flex flex-1 flex-col justify-between p-4">
-                                          <div>
-                                            <p className="font-mono text-[10px] text-neutral-400">
-                                              P/N: {prod.partNumber || "OEM"}
-                                            </p>
-                                            <h5 className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-[#1c1b18]">
-                                              {prod.name}
-                                            </h5>
-                                            {prod.description && (
-                                              <p className="mt-1.5 line-clamp-2 text-xs text-neutral-500">
-                                                {prod.description}
-                                              </p>
                                             )}
-                                          </div>
-
-                                          <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-3">
-                                            <span className="font-mono text-[11px] font-medium text-neutral-700">
-                                              {prod.price}
-                                            </span>
                                             <button
                                               type="button"
                                               onClick={(e) => {
+                                                e.preventDefault();
                                                 e.stopPropagation();
-                                                handleOpenQuote(
-                                                  `${prod.name} (P/N: ${prod.partNumber})`
-                                                );
+                                                setCopiedPn(false);
+                                                setSelectedProduct({
+                                                  product: prod,
+                                                  divisionId: category.id,
+                                                  divisionLabel: `${category.index} · ${category.name} · ${prod.subCategory}`,
+                                                });
                                               }}
-                                              className="text-xs font-medium text-[#1c1b18] underline-offset-4 hover:underline"
+                                              className="absolute right-2.5 top-2.5 rounded-full border border-[#0B3B68]/15 bg-white/95 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0A1E33] shadow-sm transition hover:border-[#FBBF24] hover:bg-[#FBBF24]"
                                             >
-                                              Quote →
+                                              Quick View
                                             </button>
                                           </div>
+
+                                          <div className="flex flex-1 flex-col justify-between p-4">
+                                            <Link
+                                              href={detailUrl}
+                                              className="block"
+                                            >
+                                              <p className="font-mono text-[10px] text-neutral-400">
+                                                P/N: {prod.partNumber || "OEM"}
+                                              </p>
+                                              <h5 className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-[#1c1b18] transition-colors group-hover:text-[#B45309]">
+                                                {prod.name}
+                                              </h5>
+                                              {prod.description && (
+                                                <p className="mt-1.5 line-clamp-2 text-xs text-neutral-500">
+                                                  {prod.description}
+                                                </p>
+                                              )}
+                                            </Link>
+
+                                            <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] pt-3">
+                                              <span className="font-mono text-[11px] font-medium text-neutral-700">
+                                                {prod.price}
+                                              </span>
+                                              <div className="flex items-center gap-2.5">
+                                                <Link
+                                                  href={detailUrl}
+                                                  className="text-xs font-medium text-[#B45309] underline-offset-4 hover:underline"
+                                                >
+                                                  Details
+                                                </Link>
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleOpenQuote(
+                                                      `${prod.name} (P/N: ${prod.partNumber})`
+                                                    );
+                                                  }}
+                                                  className="text-xs font-medium text-[#1c1b18] underline-offset-4 hover:underline"
+                                                >
+                                                  Quote →
+                                                </button>
+                                              </div>
+                                            </div>
+                                          </div>
                                         </div>
-                                      </div>
-                                    ))}
+                                      );
+                                    })}
                                   </div>
                                 </div>
                               );
@@ -1210,6 +1232,17 @@ export function ProductsCatalog() {
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-black/10 pt-5">
+                <Link
+                  href={buildProductDetailUrl({
+                    divisionId: selectedProduct.divisionId,
+                    partNumber: selectedProduct.product.partNumber,
+                    subCategory: selectedProduct.product.subCategory,
+                    name: selectedProduct.product.name,
+                  })}
+                  className="rounded-full bg-gradient-to-r from-[#FCD34D] via-[#FBBF24] to-[#F59E0B] px-6 py-3 text-xs font-semibold text-[#061527] shadow-[0_6px_18px_rgba(251,191,36,0.28)] transition hover:brightness-105"
+                >
+                  View Full Details →
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
