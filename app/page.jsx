@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import HomeScrollProgress from "@/components/HomeScrollProgress";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
@@ -6,10 +7,11 @@ import HeroSection from "@/components/HeroSection";
 import KpiStrip from "@/components/KpiStrip";
 import AboutSection from "@/components/AboutSection";
 import HomePillarsSection from "@/components/HomePillarsSection";
-import ProductsSection from "@/components/ProductsSection";
-import IndustriesSection from "@/components/IndustriesSection";
-import CtaSection from "@/components/CtaSection";
-import FooterSection from "@/components/FooterSection";
+
+const ProductsSection = dynamic(() => import("@/components/ProductsSection"));
+const IndustriesSection = dynamic(() => import("@/components/IndustriesSection"));
+const CtaSection = dynamic(() => import("@/components/CtaSection"));
+const FooterSection = dynamic(() => import("@/components/FooterSection"));
 
 const headingFont = Plus_Jakarta_Sans({
   subsets: ["latin"],

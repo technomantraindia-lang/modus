@@ -4,41 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PRODUCT_CATEGORIES } from "@/lib/catalog";
-import { DIVISION_PRODUCTS, type CatalogProduct } from "@/lib/division-products";
-import {
-  CHECKPOINT_DIVISIONS,
-  fetchCheckpointByDivision,
-  mergeWithCheckpoint,
-} from "@/lib/checkpoint-loader";
+import type { CatalogProduct } from "@/lib/division-products";
 import { buildProductDetailUrl } from "@/lib/product-url";
-
-interface CompactProduct {
-  p: string;
-  n: string;
-  b: string;
-  s: string;
-  pr: string;
-  st: string;
-  d: string;
-  img: string;
-}
-
-function toCatalogProduct(c: CompactProduct): CatalogProduct {
-  return {
-    partNumber: c.p,
-    name: c.n,
-    brand: c.b,
-    subCategory: c.s,
-    price: c.pr,
-    stockStatus: c.st,
-    description: c.d,
-    imageUrl: c.img,
-  };
-}
-
-function normalizePn(pn: string): string {
-  return pn.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
 
 export function ProductDetailView() {
   const searchParams = useSearchParams();
@@ -52,9 +19,8 @@ export function ProductDetailView() {
     [divisionId]
   );
 
-  const [allDivisionProducts, setAllDivisionProducts] = useState<
-    CatalogProduct[]
-  >(() => DIVISION_PRODUCTS[divisionId] ?? []);
+  const [product, setProduct] = useState<CatalogProduct | null>(null);
+  const [relatedProducts, setRelatedProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(Boolean(divisionId));
   const [copiedPn, setCopiedPn] = useState(false);
 
@@ -71,70 +37,41 @@ export function ProductDetailView() {
       return;
     }
 
-    let active = true;
+    const controller = new AbortController();
     setLoading(true);
 
-    const basePromise = fetch(`/data/${divisionId}.json`)
-      .then((res) => {
-        if (!res.ok) return [] as CompactProduct[];
-        return res.json() as Promise<CompactProduct[]>;
-      })
-      .catch(() => [] as CompactProduct[]);
+    const qs = new URLSearchParams({
+      mode: "detail",
+      division: divisionId,
+      pn: pnParam,
+      name: nameParam,
+    });
 
-    const cpPromise = CHECKPOINT_DIVISIONS.has(divisionId)
-      ? fetchCheckpointByDivision()
-      : Promise.resolve<Record<string, CatalogProduct[]>>({});
-
-    Promise.all([basePromise, cpPromise])
-      .then(([rows, checkpointByDiv]) => {
-        if (!active) return;
-        const baseCatalog = rows.map(toCatalogProduct);
-        setAllDivisionProducts(
-          mergeWithCheckpoint(divisionId, baseCatalog, checkpointByDiv)
-        );
+    fetch(`/api/products?${qs.toString()}`, { signal: controller.signal })
+      .then((res) =>
+        res.ok
+          ? (res.json() as Promise<{
+              product: CatalogProduct | null;
+              related: CatalogProduct[];
+            }>)
+          : { product: null, related: [] }
+      )
+      .then((data) => {
+        setProduct(data.product ?? null);
+        setRelatedProducts(data.related ?? []);
       })
-      .catch(() => {
-        // Keep fallback
+      .catch((err) => {
+        if ((err as Error).name !== "AbortError") {
+          setProduct(null);
+          setRelatedProducts([]);
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
-    return () => {
-      active = false;
-    };
-  }, [divisionId]);
-
-  const product = useMemo(() => {
-    if (allDivisionProducts.length === 0) return null;
-
-    const targetLower = pnParam.trim().toLowerCase();
-    const targetNorm = normalizePn(pnParam);
-    const targetName = nameParam.trim().toLowerCase();
-
-    if (targetLower) {
-      const exact = allDivisionProducts.find(
-        (p) => p.partNumber.trim().toLowerCase() === targetLower
-      );
-      if (exact) return exact;
-    }
-
-    if (targetNorm) {
-      const normMatch = allDivisionProducts.find(
-        (p) => normalizePn(p.partNumber) === targetNorm
-      );
-      if (normMatch) return normMatch;
-    }
-
-    if (targetName) {
-      const nameMatch = allDivisionProducts.find(
-        (p) => p.name.trim().toLowerCase() === targetName
-      );
-      if (nameMatch) return nameMatch;
-    }
-
-    return null;
-  }, [allDivisionProducts, pnParam, nameParam]);
+    return () => controller.abort();
+  }, [divisionId, pnParam, nameParam]);
 
   const activeSubName = product?.subCategory || subParam;
   const subcategory = useMemo(
@@ -143,18 +80,6 @@ export function ProductDetailView() {
       division?.subcategories[0],
     [division, activeSubName]
   );
-
-  const relatedProducts = useMemo(() => {
-    if (!product) return [];
-    const targetKey = normalizePn(product.partNumber);
-    return allDivisionProducts
-      .filter(
-        (p) =>
-          p.subCategory === product.subCategory &&
-          normalizePn(p.partNumber) !== targetKey
-      )
-      .slice(0, 4);
-  }, [allDivisionProducts, product]);
 
   const handleOpenQuote = (label: string) => {
     setRfqProduct(label);
@@ -443,6 +368,7 @@ export function ProductDetailView() {
                           src={rel.imageUrl}
                           alt={rel.name}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (

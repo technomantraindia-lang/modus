@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import HomeScrollProgress from "@/components/HomeScrollProgress";
 import ScrollStage3D from "@/components/ScrollStage3D";
 import { ProductsCatalog } from "@/components/ProductsCatalog";
-import CtaSection from "@/components/CtaSection";
-import FooterSection from "@/components/FooterSection";
+
+const CtaSection = dynamic(() => import("@/components/CtaSection"));
+const FooterSection = dynamic(() => import("@/components/FooterSection"));
 
 const headingFont = Plus_Jakarta_Sans({
   subsets: ["latin"],

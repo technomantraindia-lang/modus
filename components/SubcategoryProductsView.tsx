@@ -1,41 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { DIVISION_PRODUCTS, type CatalogProduct } from "@/lib/division-products";
-import {
-  CHECKPOINT_DIVISIONS,
-  fetchCheckpointByDivision,
-  mergeWithCheckpoint,
-} from "@/lib/checkpoint-loader";
+import type { CatalogProduct } from "@/lib/division-products";
 import type { ProductCategory, SubCategoryItem } from "@/lib/catalog";
 import { buildProductDetailUrl } from "@/lib/product-url";
 
-interface CompactProduct {
-  p: string;
-  n: string;
-  b: string;
-  s: string;
-  pr: string;
-  st: string;
-  d: string;
-  img: string;
-}
-
 const PAGE_SIZE = 24;
-
-function toCatalogProduct(c: CompactProduct): CatalogProduct {
-  return {
-    partNumber: c.p,
-    name: c.n,
-    brand: c.b,
-    subCategory: c.s,
-    price: c.pr,
-    stockStatus: c.st,
-    description: c.d,
-    imageUrl: c.img,
-  };
-}
 
 export function SubcategoryProductsView({
   division,
@@ -44,14 +15,21 @@ export function SubcategoryProductsView({
   division: ProductCategory;
   subcategory: SubCategoryItem;
 }) {
-  const [products, setProducts] = useState<CatalogProduct[]>(() => {
-    const fallback = DIVISION_PRODUCTS[division.id] ?? [];
-    return fallback.filter((p) => p.subCategory === subcategory.name);
-  });
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [topBrands, setTopBrands] = useState<string[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(subcategory.count);
+  const [totalPages, setTotalPages] = useState<number>(
+    Math.max(1, Math.ceil(subcategory.count / PAGE_SIZE))
+  );
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const [page, setPage] = useState(1);
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(
     null
@@ -65,72 +43,86 @@ export function SubcategoryProductsView({
   const [rfqNotes, setRfqNotes] = useState("");
   const [rfqSubmitted, setRfqSubmitted] = useState(false);
 
+  // Debounce search query so rapid typing does not fire redundant requests
   useEffect(() => {
-    let active = true;
-    const basePromise = fetch(`/data/${division.id}.json`).then(
-      (res) => res.json() as Promise<CompactProduct[]>
-    );
-    const cpPromise = CHECKPOINT_DIVISIONS.has(division.id)
-      ? fetchCheckpointByDivision()
-      : Promise.resolve<Record<string, CatalogProduct[]>>({});
+    const t = setTimeout(() => {
+      setDebouncedQuery(query.trim());
+      setPage(1);
+    }, 220);
+    return () => clearTimeout(t);
+  }, [query]);
 
-    Promise.all([basePromise, cpPromise])
-      .then(([rows, checkpointByDiv]) => {
-        if (!active) return;
-        const baseMatched = rows
-          .filter((r) => r.s === subcategory.name)
-          .map(toCatalogProduct);
-        const cpFiltered: Record<string, CatalogProduct[]> = {
-          [division.id]: (checkpointByDiv[division.id] ?? []).filter(
-            (p) => p.subCategory === subcategory.name
-          ),
-        };
-        setProducts(mergeWithCheckpoint(division.id, baseMatched, cpFiltered));
+  // Lazy-fetch only 24 items per batch from /api/products
+  useEffect(() => {
+    const controller = new AbortController();
+    const isFirstPage = page === 1;
+    if (isFirstPage) {
+      setLoading(true);
+    } else {
+      setLoadingMore(true);
+    }
+
+    const qs = new URLSearchParams({
+      division: division.id,
+      sub: subcategory.name,
+      brand: selectedBrand,
+      q: debouncedQuery,
+      page: String(page),
+      limit: String(PAGE_SIZE),
+    });
+
+    fetch(`/api/products?${qs.toString()}`, { signal: controller.signal })
+      .then((res) =>
+        res.json() as Promise<{
+          items: CatalogProduct[];
+          total: number;
+          totalPages: number;
+          page: number;
+          topBrands: string[];
+        }>
+      )
+      .then((data) => {
+        setProducts((prev) =>
+          isFirstPage ? data.items : [...prev, ...data.items]
+        );
+        setTotalCount(data.total);
+        setTotalPages(data.totalPages);
+        if (isFirstPage) setTopBrands(data.topBrands ?? []);
       })
-      .catch(() => {
-        // Keep fallback
+      .catch((err) => {
+        if ((err as Error).name !== "AbortError" && isFirstPage) {
+          setProducts([]);
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       });
 
-    return () => {
-      active = false;
-    };
-  }, [division.id, subcategory.name]);
+    return () => controller.abort();
+  }, [division.id, subcategory.name, selectedBrand, debouncedQuery, page]);
 
-  const topBrands = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const p of products) {
-      if (!p.brand) continue;
-      counts.set(p.brand, (counts.get(p.brand) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([brand]) => brand);
-  }, [products]);
+  // Auto-load next 24 products when scrolling near the bottom sentinel
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || loading || loadingMore || page >= totalPages) return;
 
-  const filteredProducts = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return products.filter((p) => {
-      if (selectedBrand !== "all" && p.brand !== selectedBrand) return false;
-      if (!q) return true;
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.partNumber.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
-      );
-    });
-  }, [products, query, selectedBrand]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setPage((p) => (p < totalPages ? p + 1 : p));
+        }
+      },
+      { rootMargin: "360px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading, loadingMore, page, totalPages]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const pageItems = filteredProducts.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
-  );
+  const hasMore = page < totalPages;
+  const pageItems = products;
 
   function handleOpenQuote(itemName: string) {
     setRfqProduct(itemName);
@@ -237,38 +229,28 @@ export function SubcategoryProductsView({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#0B3B68]/10 pt-4">
             <p className="text-sm font-medium text-[#0A1E33]">
               {loading
-                ? "Loading full OEM catalog..."
-                : `Showing ${pageItems.length} of ${filteredProducts.length.toLocaleString()} products`}
+                ? `Loading ${subcategory.name}...`
+                : `Showing ${pageItems.length.toLocaleString()} of ${totalCount.toLocaleString()} products`}
             </p>
-
-            {totalPages > 1 && (
-              <div className="flex items-center gap-2 font-mono text-xs">
-                <button
-                  type="button"
-                  disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-full border border-[#0B3B68]/20 px-4 py-1.5 font-semibold text-[#0A1E33] transition hover:border-[#FBBF24] hover:bg-[#FBBF24] disabled:opacity-40"
-                >
-                  ← Prev
-                </button>
-                <span className="px-2 text-[#475569]">
-                  Page {safePage} / {totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={safePage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-full border border-[#0B3B68]/20 px-4 py-1.5 font-semibold text-[#0A1E33] transition hover:border-[#FBBF24] hover:bg-[#FBBF24] disabled:opacity-40"
-                >
-                  Next →
-                </button>
-              </div>
+            {hasMore && !loading && (
+              <span className="font-mono text-xs text-[#64748B]">
+                Scroll down to lazy-load more
+              </span>
             )}
           </div>
         </div>
 
         {/* Product Grid */}
-        {pageItems.length === 0 ? (
+        {loading ? (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-[340px] animate-pulse rounded-[18px] border border-[#0B3B68]/10 bg-white/80"
+              />
+            ))}
+          </div>
+        ) : pageItems.length === 0 ? (
           <div className="mt-8 rounded-[20px] border border-[#0B3B68]/12 bg-white p-12 text-center">
             <p className="text-base font-semibold text-[#0A1E33]">
               No matching parts found in {subcategory.name}.
@@ -307,6 +289,7 @@ export function SubcategoryProductsView({
                           src={prod.imageUrl}
                           alt={prod.name}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
@@ -386,34 +369,29 @@ export function SubcategoryProductsView({
           </div>
         )}
 
-        {/* Bottom Pagination */}
-        {totalPages > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-3 font-mono text-xs">
+        {/* Lazy-Load Sentinel & Load More Button */}
+        {hasMore && !loading && (
+          <div
+            ref={sentinelRef}
+            className="mt-10 flex flex-col items-center justify-center gap-3 font-mono text-xs"
+          >
             <button
               type="button"
-              disabled={safePage <= 1}
-              onClick={() => {
-                setPage((p) => Math.max(1, p - 1));
-                window.scrollTo({ top: 320, behavior: "smooth" });
-              }}
-              className="rounded-full border border-[#0B3B68]/20 bg-white px-5 py-2 font-semibold text-[#0A1E33] transition hover:border-[#FBBF24] hover:bg-[#FBBF24] disabled:opacity-40"
+              disabled={loadingMore}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded-full border border-[#0B3B68]/20 bg-white px-7 py-3 font-semibold text-[#0A1E33] shadow-sm transition hover:border-[#FBBF24] hover:bg-[#FBBF24] disabled:opacity-50"
             >
-              ← Previous
+              {loadingMore
+                ? "Loading next 24 parts..."
+                : `Load More Parts (${Math.min(
+                    PAGE_SIZE,
+                    totalCount - pageItems.length
+                  )} more)`}
             </button>
-            <span className="px-3 text-[#475569]">
-              Page {safePage} of {totalPages}
+            <span className="text-[11px] text-[#64748B]">
+              Loaded {pageItems.length.toLocaleString()} of{" "}
+              {totalCount.toLocaleString()}
             </span>
-            <button
-              type="button"
-              disabled={safePage >= totalPages}
-              onClick={() => {
-                setPage((p) => Math.min(totalPages, p + 1));
-                window.scrollTo({ top: 320, behavior: "smooth" });
-              }}
-              className="rounded-full border border-[#0B3B68]/20 bg-white px-5 py-2 font-semibold text-[#0A1E33] transition hover:border-[#FBBF24] hover:bg-[#FBBF24] disabled:opacity-40"
-            >
-              Next →
-            </button>
           </div>
         )}
       </div>

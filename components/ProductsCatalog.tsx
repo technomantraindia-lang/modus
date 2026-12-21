@@ -6,15 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { TiltCard3D } from "@/components/TiltCard3D";
-import {
-  DIVISION_PRODUCTS,
-  type CatalogProduct,
-} from "@/lib/division-products";
-import {
-  CHECKPOINT_DIVISIONS,
-  fetchCheckpointByDivision,
-  mergeWithCheckpoint,
-} from "@/lib/checkpoint-loader";
+import type { CatalogProduct } from "@/lib/division-products";
 import {
   CORE_SERVICES,
   OEM_BRANDS,
@@ -23,70 +15,31 @@ import {
 } from "@/lib/catalog";
 import { buildProductDetailUrl } from "@/lib/product-url";
 
-interface CompactProduct {
-  p: string; // partNumber
-  n: string; // name
-  b: string; // brand
-  s: string; // subCategory
-  pr: string; // price
-  st: string; // stockStatus
-  d: string; // description
-  img: string; // imageUrl (empty if no real image)
-}
-
-const FULL_DATA_DIVISIONS = new Set([
-  "automation-control",
-  "electrical-drives",
-  "instrumentation-sensors",
-  "turbine-power-gen",
-  "valves-actuators",
-  "compressors-pumps",
-  "mechanical-transmission",
-  "seals-filters",
-  "piping-fittings",
-  "hvac-cooling",
-  "marine-heavy",
-  "renewables-energy",
-]);
 const PAGE_SIZE = 24;
 
-function toCatalogProduct(c: CompactProduct): CatalogProduct {
-  return {
-    partNumber: c.p,
-    name: c.n,
-    brand: c.b,
-    subCategory: c.s,
-    price: c.pr,
-    stockStatus: c.st,
-    description: c.d,
-    imageUrl: c.img,
-  };
+interface DivisionSearchResult {
+  items: CatalogProduct[];
+  total: number;
+  totalPages: number;
 }
 
 export function ProductsCatalog() {
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchFocused, setSearchFocused] = useState(false);
 
-  const [activeSubByCat, setActiveSubByCat] = useState<Record<string, string>>({
-    "automation-control": "PLCs",
-    "electrical-drives": "Power Supplies & Cables",
-    "instrumentation-sensors": "Field Sensors & Probes",
-    "turbine-power-gen": "Gas Turbine Spares",
-    "valves-actuators": "Hydraulics & Pneumatics",
-    "compressors-pumps": "Industrial & Mud Pumps",
-    "mechanical-transmission": "Couplings & Shafts",
-    "seals-filters": "Seals & O-Rings",
-    "piping-fittings": "Fasteners, Bolts & Studs",
-    "hvac-cooling": "Heaters & Thermal Controllers",
-    "marine-heavy": "Marine & Offshore Spares",
-    "renewables-energy": "Solar & PV Inverters",
-  });
   const [pageByCat, setPageByCat] = useState<Record<string, number>>({});
-  const [loadedDivisions, setLoadedDivisions] = useState<
-    Record<string, CatalogProduct[]>
+  const [remoteSuggestions, setRemoteSuggestions] = useState<
+    Array<{ divisionId: string; product: CatalogProduct }>
+  >([]);
+  const [matchingDivisions, setMatchingDivisions] = useState<Set<string>>(
+    () => new Set()
+  );
+  const [searchResultsByDiv, setSearchResultsByDiv] = useState<
+    Record<string, DivisionSearchResult>
   >({});
   const [loadingDivisions, setLoadingDivisions] = useState<
     Record<string, boolean>
@@ -123,53 +76,104 @@ export function ProductsCatalog() {
     return () => window.cancelAnimationFrame(raf);
   }, []);
 
-  // Lazy-load full JSON for opened divisions (including products without images)
+  // Debounce search query so typing never spams requests
   useEffect(() => {
-    const toLoad = new Set<string>();
-    for (const id of openIds) {
-      if (
-        FULL_DATA_DIVISIONS.has(id) &&
-        !loadedDivisions[id] &&
-        !loadingDivisions[id]
-      ) {
-        toLoad.add(id);
-      }
+    const t = setTimeout(() => {
+      setDebouncedQuery(query.trim());
+    }, 220);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  // Fast server-side autocomplete + matching division detection (~2 KB instead of ~29 MB)
+  useEffect(() => {
+    if (debouncedQuery.length < 2) {
+      setRemoteSuggestions([]);
+      setMatchingDivisions(new Set());
+      return;
     }
-    if (query.trim().length > 1) {
-      for (const id of FULL_DATA_DIVISIONS) {
-        if (!loadedDivisions[id] && !loadingDivisions[id]) {
-          toLoad.add(id);
+
+    const controller = new AbortController();
+    const qs = new URLSearchParams({
+      mode: "suggest",
+      q: debouncedQuery,
+      division: selectedCategory,
+    });
+
+    fetch(`/api/products?${qs.toString()}`, { signal: controller.signal })
+      .then((r) =>
+        r.json() as Promise<{
+          suggestions: Array<{ divisionId: string; product: CatalogProduct }>;
+          matchingDivisions: string[];
+        }>
+      )
+      .then((data) => {
+        setRemoteSuggestions(data.suggestions ?? []);
+        setMatchingDivisions(new Set(data.matchingDivisions ?? []));
+      })
+      .catch((err) => {
+        if ((err as Error).name !== "AbortError") {
+          setRemoteSuggestions([]);
+          setMatchingDivisions(new Set());
         }
-      }
+      });
+
+    return () => controller.abort();
+  }, [debouncedQuery, selectedCategory]);
+
+  // Lazy-fetch only the 24 matching products for opened divisions when searching
+  useEffect(() => {
+    if (!debouncedQuery) {
+      setSearchResultsByDiv({});
+      return;
     }
 
-    if (toLoad.size === 0) return;
+    const controller = new AbortController();
+    const targets = openIds.filter((id) =>
+      PRODUCT_CATEGORIES.some((c) => c.id === id)
+    );
+    if (targets.length === 0) return () => controller.abort();
 
-    toLoad.forEach((id) => {
+    targets.forEach((id) => {
+      const page = pageByCat[id] ?? 1;
       setLoadingDivisions((prev) => ({ ...prev, [id]: true }));
-      const basePromise = fetch(`/data/${id}.json`).then(
-        (r) => r.json() as Promise<CompactProduct[]>
-      );
-      const cpPromise = CHECKPOINT_DIVISIONS.has(id)
-        ? fetchCheckpointByDivision()
-        : Promise.resolve<Record<string, CatalogProduct[]>>({});
+      const qs = new URLSearchParams({
+        division: id,
+        q: debouncedQuery,
+        page: String(page),
+        limit: String(PAGE_SIZE),
+      });
 
-      Promise.all([basePromise, cpPromise])
-        .then(([rows, checkpointByDiv]) => {
-          const base = rows.map(toCatalogProduct);
-          setLoadedDivisions((prev) => ({
+      fetch(`/api/products?${qs.toString()}`, { signal: controller.signal })
+        .then(
+          (r) =>
+            r.json() as Promise<{
+              items: CatalogProduct[];
+              total: number;
+              totalPages: number;
+            }>
+        )
+        .then((data) => {
+          setSearchResultsByDiv((prev) => ({
             ...prev,
-            [id]: mergeWithCheckpoint(id, base, checkpointByDiv),
+            [id]: {
+              items: data.items ?? [],
+              total: data.total ?? 0,
+              totalPages: data.totalPages ?? 1,
+            },
           }));
         })
         .catch(() => {
-          // Keep fallback DIVISION_PRODUCTS if fetch fails
+          // ignore aborts/errors
         })
         .finally(() => {
-          setLoadingDivisions((prev) => ({ ...prev, [id]: false }));
+          if (!controller.signal.aborted) {
+            setLoadingDivisions((prev) => ({ ...prev, [id]: false }));
+          }
         });
     });
-  }, [openIds, query, loadedDivisions, loadingDivisions]);
+
+    return () => controller.abort();
+  }, [openIds, debouncedQuery, pageByCat]);
 
   const totalSubcategories = useMemo(
     () =>
@@ -215,18 +219,12 @@ export function ProductsCatalog() {
           return { ...cat, subcategories: matchingSubs };
         }
 
-        // Also keep division visible if any of its loaded products match the query
-        const pool = loadedDivisions[cat.id] ?? DIVISION_PRODUCTS[cat.id] ?? [];
-        const hasProductMatch = pool.some(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.partNumber.toLowerCase().includes(q) ||
-            p.brand.toLowerCase().includes(q)
-        );
-        return hasProductMatch ? cat : { ...cat, subcategories: [] };
+        return matchingDivisions.has(cat.id)
+          ? cat
+          : { ...cat, subcategories: [] };
       })
       .filter((cat) => cat.subcategories.length > 0);
-  }, [query, selectedCategory, loadedDivisions]);
+  }, [query, selectedCategory, matchingDivisions]);
 
   const searchSuggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -269,31 +267,18 @@ export function ProductsCatalog() {
     }
 
     if (q) {
-      for (const cat of pool) {
-        const divProducts =
-          loadedDivisions[cat.id] ?? DIVISION_PRODUCTS[cat.id] ?? [];
-        let added = 0;
-        for (const p of divProducts) {
-          if (
-            p.name.toLowerCase().includes(q) ||
-            p.partNumber.toLowerCase().includes(q) ||
-            p.brand.toLowerCase().includes(q)
-          ) {
-            results.push({
-              kind: "Product",
-              categoryId: cat.id,
-              label: p.name,
-              meta: `${p.brand || "OEM"} · P/N: ${p.partNumber} · ${p.subCategory}`,
-              product: p,
-            });
-            added += 1;
-            if (added >= 4) break;
-          }
-        }
+      for (const item of remoteSuggestions) {
+        results.push({
+          kind: "Product",
+          categoryId: item.divisionId,
+          label: item.product.name,
+          meta: `${item.product.brand || "OEM"} · P/N: ${item.product.partNumber} · ${item.product.subCategory}`,
+          product: item.product,
+        });
       }
     }
     return results.slice(0, 8);
-  }, [query, selectedCategory, loadedDivisions]);
+  }, [query, selectedCategory, remoteSuggestions]);
 
   const allExpanded =
     filteredCategories.length > 0 &&
@@ -487,15 +472,7 @@ export function ProductsCatalog() {
                         setOpenIds((prev) => [...prev, item.categoryId]);
                       }
                       if (item.kind === "Sub-Category") {
-                        setActiveSubByCat((prev) => ({
-                          ...prev,
-                          [item.categoryId]: item.label,
-                        }));
-                        setPageByCat((prev) => ({
-                          ...prev,
-                          [item.categoryId]: 1,
-                        }));
-                        setQuery("");
+                        setQuery(item.label);
                       } else {
                         setQuery("");
                       }
@@ -794,10 +771,6 @@ export function ProductsCatalog() {
                           {/* Staggered Sub-Category Cards */}
                           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {category.subcategories.map((sub, i) => {
-                              const hasProducts =
-                                FULL_DATA_DIVISIONS.has(category.id) ||
-                                Boolean(DIVISION_PRODUCTS[category.id]);
-
                               return (
                                 <div
                                   key={sub.id}
@@ -840,9 +813,7 @@ export function ProductsCatalog() {
 
                                       <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-3.5 transition-colors group-hover:border-[#061527]/20">
                                         <span className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-[#CBD5E1] transition-colors group-hover:text-[#061527]/80">
-                                          {hasProducts
-                                            ? "View All Parts"
-                                            : "Sub-Category"}
+                                          View All Parts
                                         </span>
                                         <span className="inline-flex items-center gap-1 rounded-full bg-[#FBBF24]/15 px-3 py-1 text-xs font-semibold text-[#FBBF24] transition-all group-hover:gap-2 group-hover:bg-[#061527] group-hover:text-[#FBBF24]">
                                           Open Page →
@@ -856,65 +827,37 @@ export function ProductsCatalog() {
                           </div>
 
                           {/* Inline Search Results Grid (shown only when actively searching) */}
-                          {query.trim().length > 0 &&
-                            (FULL_DATA_DIVISIONS.has(category.id) ||
-                              DIVISION_PRODUCTS[category.id]) &&
+                          {debouncedQuery.length > 0 &&
                             (() => {
-                              const activeSub =
-                                activeSubByCat[category.id] ??
-                                category.subcategories[0]?.name;
-                              const q = query.trim().toLowerCase();
-                              const sourceList =
-                                loadedDivisions[category.id] ??
-                                DIVISION_PRODUCTS[category.id] ??
-                                [];
+                              const res = searchResultsByDiv[category.id] ?? {
+                                items: [],
+                                total: 0,
+                                totalPages: 1,
+                              };
                               const isLoading = Boolean(
                                 loadingDivisions[category.id]
                               );
-
-                              const filteredItems = sourceList.filter((p) => {
-                                if (q) {
-                                  return (
-                                    p.name.toLowerCase().includes(q) ||
-                                    p.partNumber.toLowerCase().includes(q) ||
-                                    p.brand.toLowerCase().includes(q) ||
-                                    p.subCategory.toLowerCase().includes(q)
-                                  );
-                                }
-                                return p.subCategory === activeSub;
-                              });
-
                               const currentPage = pageByCat[category.id] ?? 1;
-                              const totalPages = Math.max(
-                                1,
-                                Math.ceil(filteredItems.length / PAGE_SIZE)
-                              );
+                              const totalPages = res.totalPages;
                               const safePage = Math.min(
                                 currentPage,
                                 totalPages
                               );
-                              const startIdx = (safePage - 1) * PAGE_SIZE;
-                              const pageItems = filteredItems.slice(
-                                startIdx,
-                                startIdx + PAGE_SIZE
-                              );
+                              const pageItems = res.items;
 
                               return (
                                 <div className="mt-8 border-t border-white/15 pt-8">
                                   <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                                     <div>
                                       <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-                                        {q
-                                          ? `Search: "${query}"`
-                                          : activeSub}{" "}
-                                        ·{" "}
+                                        {`Search: "${debouncedQuery}"`} ·{" "}
                                         {isLoading
-                                          ? "Loading full catalog..."
+                                          ? "Searching OEM catalog..."
                                           : "All Parts (Images & OEM Specs)"}
                                       </span>
                                       <h4 className="font-editorial mt-1 text-2xl font-normal text-white">
-                                        {filteredItems.length.toLocaleString()}{" "}
-                                        Products Available
+                                        {res.total.toLocaleString()} Products
+                                        Available
                                       </h4>
                                     </div>
 
@@ -977,6 +920,7 @@ export function ProductsCatalog() {
                                                   src={prod.imageUrl}
                                                   alt={prod.name}
                                                   loading="lazy"
+                                                  decoding="async"
                                                   className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
                                                 />
                                               ) : (
